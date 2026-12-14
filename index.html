@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Keuangan — Mushola Al Madinah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f4f7f5;
+      color: #1e293b;
+    }
+    .font-arabic-style {
+      font-family: 'Amiri', serif;
+    }
+    /* Pola Geometri Islami Halus untuk Header */
+    .islamic-pattern {
+      background-color: #064e3b;
+      background-image: 
+        radial-gradient(circle at 100% 150%, #064e3b 24%, #047857 25%, #047857 28%, #064e3b 29%, #064e3b 36%, #047857 36%, #047857 40%, transparent 40%, transparent),
+        radial-gradient(circle at 0    150%, #064e3b 24%, #047857 25%, #047857 28%, #064e3b 29%, #064e3b 36%, #047857 36%, #047857 40%, transparent 40%, transparent),
+        radial-gradient(circle at 50%  100%, #047857 10%, #064e3b 11%, #064e3b 23%, #047857 24%, #047857 30%, #064e3b 31%, #064e3b 43%, #047857 44%, #047857 50%, #064e3b 51%, #064e3b 63%, #047857 64%, #047857 71%, transparent 71%, transparent),
+        radial-gradient(circle at 100% 50%, #047857 5%, #064e3b 6%, #064e3b 15%, #047857 16%, #047857 20%, #064e3b 21%, #064e3b 30%, #047857 31%, #047857 35%, #064e3b 36%, #064e3b 45%, #047857 46%, #047857 49%, transparent 50%, transparent),
+        radial-gradient(circle at 0    50%, #047857 5%, #064e3b 6%, #064e3b 15%, #047857 16%, #047857 20%, #064e3b 21%, #064e3b 30%, #047857 31%, #047857 35%, #064e3b 36%, #064e3b 45%, #047857 46%, #047857 49%, transparent 50%, transparent);
+      background-size: 60px 30px;
+    }
+
+    /* Pengaturan Khusus Cetak Laporan (Print) */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 1.5cm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- KOP SURAT KHUSUS CETAK (Tersembunyi di layar normal) -->
+  <div class="hidden print-only mb-6 border-b-4 border-double border-emerald-900 pb-4">
+    <div class="flex items-center justify-center gap-4 text-center">
+      <img src="logomushola.png" alt="Logo Mushola Al Madinah" class="w-16 h-16 object-contain shrink-0" />
+      <div>
+        <p class="text-xs uppercase tracking-widest text-emerald-800 font-semibold">Pengurus Mushola</p>
+        <h1 class="text-2xl font-bold uppercase text-slate-900 mt-0.5">MUSHOLA AL MADINAH</h1>
+        <p class="text-xs text-slate-700 mt-1">Alamat: Jl. Trimas Harapan 2, Kelurahan Tembilahan Kota, Kecamatan Tembilahan</p>
+      </div>
+    </div>
+    <p class="text-sm font-bold uppercase underline mt-3 text-center">LAPORAN PERTANGGUNGJAWABAN KEUANGAN KAS MUSHOLA</p>
+    <p id="printPeriodLabel" class="text-xs text-slate-600 mt-0.5 text-center">Periode: Semua Transaksi</p>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <header class="islamic-pattern text-white shadow-lg no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-white p-1.5 border border-amber-300/60 shadow-sm flex items-center justify-center shrink-0">
+            <img src="logomushola.png" alt="Logo Mushola Al Madinah" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Mushola Al Madinah</h1>
+              <span class="px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400 text-emerald-950 rounded-full">Kas Mushola</span>
+            </div>
+            <p class="text-emerald-100 text-xs sm:text-sm mt-0.5">Jl. Trimas Harapan 2, Kel. Tembilahan Kota, Kec. Tembilahan</p>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Cepat -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openModal('pemasukan')" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Catat Pemasukan
+          </button>
+          <button onclick="openModal('pengeluaran')" class="px-4 py-2.5 bg-emerald-800/80 hover:bg-emerald-700 text-white border border-emerald-500/40 font-semibold text-xs sm:text-sm rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4 text-rose-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>
+            Catat Pengeluaran
+          </button>
+          <button onclick="printReport()" class="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="Cetak Laporan Resmi">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span class="hidden sm:inline">Cetak</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- RINGKASAN SALDO UTAMA -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Total Saldo -->
+      <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm print-shadow-none relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-4 -mt-4 no-print"></div>
+        <div class="relative">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Saldo Kas Mushola</p>
+          <h2 id="totalSaldo" class="text-2xl sm:text-3xl font-extrabold text-emerald-900 mt-1.5">Rp 0</h2>
+          <p class="text-xs text-emerald-700 mt-2 flex items-center gap-1 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            Akumulasi seluruh pos dana aktif
+          </p>
+        </div>
+      </div>
+
+      <!-- Total Pemasukan -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm print-shadow-none">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pemasukan</p>
+          <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600 no-print">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
+          </span>
+        </div>
+        <h3 id="totalPemasukan" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1.5">Rp 0</h3>
+        <p id="countPemasukan" class="text-xs text-slate-500 mt-2">0 transaksi masuk</p>
+      </div>
+
+      <!-- Total Pengeluaran -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm print-shadow-none">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pengeluaran</p>
+          <span class="p-2 rounded-xl bg-rose-50 text-rose-600 no-print">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 13l-5 5m0 0l-5-5m5 5V6"/></svg>
+          </span>
+        </div>
+        <h3 id="totalPengeluaran" class="text-xl sm:text-2xl font-bold text-rose-600 mt-1.5">Rp 0</h3>
+        <p id="countPengeluaran" class="text-xs text-slate-500 mt-2">0 transaksi keluar</p>
+      </div>
+    </section>
+
+    <!-- RINCIAN PER POS DANA (KANTONG AMANAH) -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm print-shadow-none">
+      <div class="flex items-center justify-between mb-3.5">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">Rincian Saldo Per Pos Dana</h3>
+          <p class="text-xs text-slate-500">Pemisahan amanah dana jamaah agar tidak tercampur</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-emerald-900">Kas Operasional</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold shrink-0">Rutin</span>
+          </div>
+          <p id="saldoOperasional" class="text-lg font-extrabold text-emerald-950 mt-2">Rp 0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Listrik, air, kebersihan, honor imam/marbot</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-100">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-amber-900">Dana Pembangunan</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold shrink-0">Renovasi</span>
+          </div>
+          <p id="saldoPembangunan" class="text-lg font-extrabold text-amber-950 mt-2">Rp 0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Perbaikan fisik, sarana & prasarana mushola</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-100">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-sky-900">Dana Yatim & Dhuafa</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-semibold shrink-0">Sosial</span>
+          </div>
+          <p id="saldoSosial" class="text-lg font-extrabold text-sky-950 mt-2">Rp 0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Santunan yatim, zakat, infak sosial jamaah</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-violet-50/60 border border-violet-100">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-violet-950">Dana Hari Besar Islam</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 font-semibold shrink-0">PHBI</span>
+          </div>
+          <p id="saldoPHBI" class="text-lg font-extrabold text-violet-950 mt-2">Rp 0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Maulid Nabi, Isra Mi'raj, Tahun Baru Islam & PHBI</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-teal-50/60 border border-teal-100">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-teal-950">Dana Kegiatan Ramadhan</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 font-semibold shrink-0">Ramadhan</span>
+          </div>
+          <p id="saldoRamadhan" class="text-lg font-extrabold text-teal-950 mt-2">Rp 0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Buka puasa bersama, tadarus, itikaf & Idul Fitri</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER, PENCARIAN & MANAJEMEN DATA -->
+    <section class="bg-white rounded-2xl border border-slate-100 shadow-sm print-shadow-none overflow-hidden">
+      <!-- Toolbar Filter -->
+      <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <!-- Pencarian -->
+          <div class="relative flex-1 min-w-[200px]">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+            <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari keterangan / donatur..." class="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+          </div>
+
+          <!-- Filter Pos Dana -->
+          <select id="filterPos" onchange="renderTable()" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600">
+            <option value="ALL">Semua Pos Dana</option>
+            <option value="Operasional">Kas Operasional</option>
+            <option value="Pembangunan">Dana Pembangunan</option>
+            <option value="Sosial">Dana Yatim & Dhuafa</option>
+            <option value="PHBI">Dana Hari Besar Islam</option>
+            <option value="Ramadhan">Dana Kegiatan Ramadhan</option>
+          </select>
+
+          <!-- Filter Jenis -->
+          <select id="filterJenis" onchange="renderTable()" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600">
+            <option value="ALL">Semua Jenis</option>
+            <option value="pemasukan">Pemasukan (+)</option>
+            <option value="pengeluaran">Pengeluaran (-)</option>
+          </select>
+
+          <!-- Filter Bulan -->
+          <input type="month" id="filterBulan" onchange="renderTable()" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600" title="Filter berdasarkan bulan" />
+        </div>
+
+        <!-- Tombol Ekspor & Cadangkan -->
+        <div class="flex items-center gap-2">
+          <button onclick="exportCSV()" class="px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition cursor-pointer" title="Unduh format Excel / CSV">
+            Ekspor CSV
+          </button>
+          <button onclick="backupJSON()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer" title="Simpan Cadangan Data">
+            Backup
+          </button>
+          <label class="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer" title="Pulihkan Cadangan Data">
+            Restore
+            <input type="file" accept=".json" onchange="restoreJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- TABEL MUTASI TRANSAKSI -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-4">Tanggal</th>
+              <th class="py-3.5 px-4">Uraian Transaksi</th>
+              <th class="py-3.5 px-4">Pos Dana</th>
+              <th class="py-3.5 px-4 text-right">Pemasukan</th>
+              <th class="py-3.5 px-4 text-right">Pengeluaran</th>
+              <th class="py-3.5 px-4 text-center no-print">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="transactionTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <!-- Baris diisi via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- State Kosong -->
+      <div id="emptyState" class="hidden py-12 px-4 text-center">
+        <p class="text-slate-500 text-sm font-medium">Belum ada data transaksi pada filter ini.</p>
+        <p class="text-slate-400 text-xs mt-1">Klik tombol "Catat Pemasukan" atau "Catat Pengeluaran" di bagian atas.</p>
+      </div>
+    </section>
+
+    <!-- KOLOM TANDA TANGAN KHUSUS CETAK -->
+    <section class="hidden print-only pt-8">
+      <div class="grid grid-cols-2 gap-8 text-center text-xs text-slate-800">
+        <div>
+          <p class="mb-16">Mengetahui,<br><strong>Pengurus Mushola Al Madinah</strong></p>
+          <p class="font-bold underline">MUSMULIADI, S.Mn</p>
+        </div>
+        <div>
+          <p id="printDateCity" class="mb-16">Tembilahan, ...........................<br><strong>Bendahara Mushola Al Madinah</strong></p>
+          <p class="font-bold underline">ZULRAHMADI, S.Kom, M.Kom</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-400 no-print">
+    Sistem Pencatatan Keuangan Transparan — Mushola Al Madinah (Jl. Trimas Harapan 2, Kel. Tembilahan Kota, Kec. Tembilahan)
+  </footer>
+
+  <!-- MODAL FORM TAMBAH / EDIT TRANSAKSI -->
+  <div id="transactionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden animate-fade-in">
+      <div id="modalHeader" class="px-6 py-4 bg-emerald-800 text-white flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-base">Catat Pemasukan Kas</h3>
+        <button onclick="closeModal()" class="text-white/80 hover:text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="transactionForm" onsubmit="saveTransaction(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editId" />
+        <input type="hidden" id="jenisTransaksi" value="pemasukan" />
+
+        <!-- Pilihan Cepat Jenis -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button type="button" id="btnTypeMasuk" onclick="setFormType('pemasukan')" class="py-2 text-xs font-bold rounded-lg transition cursor-pointer bg-emerald-700 text-white shadow-xs">
+            + Pemasukan
+          </button>
+          <button type="button" id="btnTypeKeluar" onclick="setFormType('pengeluaran')" class="py-2 text-xs font-bold rounded-lg transition cursor-pointer text-slate-600">
+            - Pengeluaran
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+            <input type="date" id="tglTransaksi" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pos Dana</label>
+            <select id="posDana" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600">
+              <option value="Operasional">Kas Operasional</option>
+              <option value="Pembangunan">Dana Pembangunan</option>
+              <option value="Sosial">Dana Yatim & Dhuafa</option>
+              <option value="PHBI">Dana Hari Besar Islam</option>
+              <option value="Ramadhan">Dana Kegiatan Ramadhan</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+          <input type="number" id="nominalTransaksi" min="100" step="100" placeholder="Contoh: 250000" required class="w-full px-3.5 py-2.5 text-base font-bold text-slate-900 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Uraian</label>
+          <input type="text" id="keteranganTransaksi" placeholder="Contoh: Kotak Amal Jumat / Bayar Tagihan Listrik" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Donatur / Penerima <span class="text-slate-400 font-normal">(Opsional)</span></label>
+          <input type="text" id="pihakTransaksi" placeholder="Contoh: Hamba Allah / PLN" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Batal</button>
+          <button type="submit" id="btnSubmitForm" class="px-5 py-2.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition cursor-pointer">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kas_mushola_al_madinah_v1';
+
+    const POS_LABELS = {
+      Operasional: 'Kas Operasional',
+      Pembangunan: 'Dana Pembangunan',
+      Sosial: 'Dana Yatim & Dhuafa',
+      PHBI: 'Dana Hari Besar Islam',
+      Ramadhan: 'Dana Kegiatan Ramadhan'
+    };
+
+    // Data Awal Contoh (Jika penyimpanan masih kosong)
+    const defaultTransactions = [
+      {
+        id: 'trx-1',
+        tanggal: new Date().toISOString().split('T')[0],
+        jenis: 'pemasukan',
+        pos: 'Operasional',
+        nominal: 1850000,
+        keterangan: 'Infak Kotak Amal Jumat & Jamaah',
+        pihak: 'Jamaah Mushola'
+      },
+      {
+        id: 'trx-2',
+        tanggal: new Date().toISOString().split('T')[0],
+        jenis: 'pemasukan',
+        pos: 'Pembangunan',
+        nominal: 2500000,
+        keterangan: 'Infak Keramik & Perbaikan Teras',
+        pihak: 'Hamba Allah'
+      },
+      {
+        id: 'trx-3',
+        tanggal: new Date().toISOString().split('T')[0],
+        jenis: 'pengeluaran',
+        pos: 'Operasional',
+        nominal: 320000,
+        keterangan: 'Pembayaran Token Listrik & Perlengkapan Kebersihan',
+        pihak: 'Pengurus Mushola'
+      }
+    ];
+
+    let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!transactions || !Array.isArray(transactions)) {
+      transactions = defaultTransactions;
+      saveToStorage();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    }
+
+    function formatRupiah(angka) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0
+      }).format(angka);
+    }
+
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return '-';
+      const [y, m, d] = dateStr.split('-');
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${d} ${bulan[parseInt(m, 10) - 1]} ${y}`;
+    }
+
+    function updateSummary() {
+      let masukTotal = 0, keluarTotal = 0;
+      let countMasuk = 0, countKeluar = 0;
+      let posSaldo = { Operasional: 0, Pembangunan: 0, Sosial: 0, PHBI: 0, Ramadhan: 0 };
+
+      transactions.forEach(t => {
+        const nom = Number(t.nominal) || 0;
+        if (t.jenis === 'pemasukan') {
+          masukTotal += nom;
+          countMasuk++;
+          if (posSaldo[t.pos] !== undefined) posSaldo[t.pos] += nom;
+        } else {
+          keluarTotal += nom;
+          countKeluar++;
+          if (posSaldo[t.pos] !== undefined) posSaldo[t.pos] -= nom;
+        }
+      });
+
+      document.getElementById('totalSaldo').textContent = formatRupiah(masukTotal - keluarTotal);
+      document.getElementById('totalPemasukan').textContent = formatRupiah(masukTotal);
+      document.getElementById('totalPengeluaran').textContent = formatRupiah(keluarTotal);
+      document.getElementById('countPemasukan').textContent = `${countMasuk} transaksi masuk`;
+      document.getElementById('countPengeluaran').textContent = `${countKeluar} transaksi keluar`;
+
+      document.getElementById('saldoOperasional').textContent = formatRupiah(posSaldo.Operasional);
+      document.getElementById('saldoPembangunan').textContent = formatRupiah(posSaldo.Pembangunan);
+      document.getElementById('saldoSosial').textContent = formatRupiah(posSaldo.Sosial);
+      document.getElementById('saldoPHBI').textContent = formatRupiah(posSaldo.PHBI);
+      document.getElementById('saldoRamadhan').textContent = formatRupiah(posSaldo.Ramadhan);
+    }
+
+    function renderTable() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const filterPos = document.getElementById('filterPos').value;
+      const filterJenis = document.getElementById('filterJenis').value;
+      const filterBulan = document.getElementById('filterBulan').value;
+
+      const filtered = transactions
+        .filter(t => {
+          const posLabel = (POS_LABELS[t.pos] || t.pos || '').toLowerCase();
+          const matchSearch =
+            (t.keterangan || '').toLowerCase().includes(search) ||
+            (t.pihak || '').toLowerCase().includes(search) ||
+            posLabel.includes(search);
+          const matchPos = filterPos === 'ALL' || t.pos === filterPos;
+          const matchJenis = filterJenis === 'ALL' || t.jenis === filterJenis;
+          const matchBulan = !filterBulan || (t.tanggal && t.tanggal.startsWith(filterBulan));
+          return matchSearch && matchPos && matchJenis && matchBulan;
+        })
+        .sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+      const tbody = document.getElementById('transactionTableBody');
+      const emptyState = document.getElementById('emptyState');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        filtered.forEach(t => {
+          const badgeClass =
+            t.pos === 'Operasional' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+            t.pos === 'Pembangunan' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+            t.pos === 'PHBI' ? 'bg-violet-50 text-violet-800 border-violet-200' :
+            t.pos === 'Ramadhan' ? 'bg-teal-50 text-teal-800 border-teal-200' :
+            'bg-sky-50 text-sky-700 border-sky-200';
+
+          const labelPos = POS_LABELS[t.pos] || t.pos;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80 transition';
+          tr.innerHTML = `
+            <td class="py-3.5 px-4 whitespace-nowrap text-slate-600 font-medium">${formatTanggalIndo(t.tanggal)}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-800">${escapeHTML(t.keterangan)}</div>
+              ${t.pihak ? `<div class="text-[11px] text-slate-400 mt-0.5">${t.jenis === 'pemasukan' ? 'Dari:' : 'Kepada:'} ${escapeHTML(t.pihak)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full border ${badgeClass}">${escapeHTML(labelPos)}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-right font-bold text-emerald-700">
+              ${t.jenis === 'pemasukan' ? formatRupiah(t.nominal) : '-'}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-right font-bold text-rose-600">
+              ${t.jenis === 'pengeluaran' ? formatRupiah(t.nominal) : '-'}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-center no-print">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="editTransaction('${t.id}')" class="p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Edit">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button onclick="deleteTransaction('${t.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      updateSummary();
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // MODAL CONTROLS
+    function openModal(type = 'pemasukan') {
+      document.getElementById('editId').value = '';
+      document.getElementById('transactionForm').reset();
+      document.getElementById('tglTransaksi').value = new Date().toISOString().split('T')[0];
+      setFormType(type);
+      const modal = document.getElementById('transactionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('transactionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setFormType(type) {
+      document.getElementById('jenisTransaksi').value = type;
+      const header = document.getElementById('modalHeader');
+      const title = document.getElementById('modalTitle');
+      const btnMasuk = document.getElementById('btnTypeMasuk');
+      const btnKeluar = document.getElementById('btnTypeKeluar');
+      const btnSubmit = document.getElementById('btnSubmitForm');
+
+      if (type === 'pemasukan') {
+        header.className = 'px-6 py-4 bg-emerald-800 text-white flex items-center justify-between';
+        title.textContent = document.getElementById('editId').value ? 'Edit Pemasukan Kas' : 'Catat Pemasukan Kas';
+        btnMasuk.className = 'py-2 text-xs font-bold rounded-lg transition cursor-pointer bg-emerald-700 text-white shadow-xs';
+        btnKeluar.className = 'py-2 text-xs font-bold rounded-lg transition cursor-pointer text-slate-600';
+        btnSubmit.className = 'px-5 py-2.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition cursor-pointer';
+      } else {
+        header.className = 'px-6 py-4 bg-rose-700 text-white flex items-center justify-between';
+        title.textContent = document.getElementById('editId').value ? 'Edit Pengeluaran Kas' : 'Catat Pengeluaran Kas';
+        btnKeluar.className = 'py-2 text-xs font-bold rounded-lg transition cursor-pointer bg-rose-600 text-white shadow-xs';
+        btnMasuk.className = 'py-2 text-xs font-bold rounded-lg transition cursor-pointer text-slate-600';
+        btnSubmit.className = 'px-5 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition cursor-pointer';
+      }
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const data = {
+        id: id || 'trx-' + Date.now(),
+        tanggal: document.getElementById('tglTransaksi').value,
+        jenis: document.getElementById('jenisTransaksi').value,
+        pos: document.getElementById('posDana').value,
+        nominal: parseFloat(document.getElementById('nominalTransaksi').value),
+        keterangan: document.getElementById('keteranganTransaksi').value.trim(),
+        pihak: document.getElementById('pihakTransaksi').value.trim()
+      };
+
+      if (id) {
+        const idx = transactions.findIndex(t => t.id === id);
+        if (idx !== -1) transactions[idx] = data;
+      } else {
+        transactions.unshift(data);
+      }
+
+      saveToStorage();
+      renderTable();
+      closeModal();
+    }
+
+    function editTransaction(id) {
+      const trx = transactions.find(t => t.id === id);
+      if (!trx) return;
+      document.getElementById('editId').value = trx.id;
+      document.getElementById('tglTransaksi').value = trx.tanggal;
+      document.getElementById('posDana').value = POS_LABELS[trx.pos] ? trx.pos : 'Operasional';
+      document.getElementById('nominalTransaksi').value = trx.nominal;
+      document.getElementById('keteranganTransaksi').value = trx.keterangan;
+      document.getElementById('pihakTransaksi').value = trx.pihak || '';
+      setFormType(trx.jenis);
+
+      const modal = document.getElementById('transactionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function deleteTransaction(id) {
+      if (confirm('Yakin ingin menghapus catatan transaksi ini?')) {
+        transactions = transactions.filter(t => t.id !== id);
+        saveToStorage();
+        renderTable();
+      }
+    }
+
+    // CETAK LAPORAN
+    function printReport() {
+      const bulan = document.getElementById('filterBulan').value;
+      const pos = document.getElementById('filterPos').value;
+      let label = bulan ? `Periode Bulan: ${bulan}` : 'Periode: Semua Transaksi';
+      if (pos !== 'ALL') label += ` | Pos Dana: ${POS_LABELS[pos] || pos}`;
+      document.getElementById('printPeriodLabel').textContent = label;
+
+      const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('printDateCity').innerHTML = `Tembilahan, ${today}<br><strong>Bendahara Mushola Al Madinah</strong>`;
+
+      window.print();
+    }
+
+    // EKSPOR CSV (EXCEL)
+    function exportCSV() {
+      let csv = 'Tanggal,Jenis,Pos Dana,Keterangan,Donatur/Penerima,Nominal\n';
+      transactions.forEach(t => {
+        const row = [
+          t.tanggal,
+          t.jenis.toUpperCase(),
+          `"${(POS_LABELS[t.pos] || t.pos || '').replace(/"/g, '""')}"`,
+          `"${(t.keterangan || '').replace(/"/g, '""')}"`,
+          `"${(t.pihak || '').replace(/"/g, '""')}"`,
+          t.nominal
+        ];
+        csv += row.join(',') + '\n';
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Kas_Mushola_Al_Madinah_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+    // BACKUP & RESTORE JSON
+    function backupJSON() {
+      const blob = new Blob([JSON.stringify(transactions, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_Kas_Mushola_Al_Madinah_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    }
+
+    function restoreJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            transactions = parsed;
+            saveToStorage();
+            renderTable();
+            alert('Data keuangan Mushola Al Madinah berhasil dipulihkan!');
+          } else {
+            alert('Format file cadangan tidak valid.');
+          }
+        } catch (err) {
+          alert('Gagal membaca file cadangan.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Inisialisasi Awal
+    renderTable();
+  </script>
+</body>
+</html>
